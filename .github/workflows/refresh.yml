@@ -1,0 +1,38 @@
+name: refresh-subscription
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sub
+
+      - name: Refresh subscription name
+        run: |
+          python3 - <<'PY'
+          import base64, datetime, pathlib, urllib.parse
+          p = pathlib.Path("sub-bc453e962078fda1.txt")
+          raw = base64.b64decode(p.read_text().strip()).decode().strip()
+          base, _, _frag = raw.partition("#")
+          stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%m%d-%H%M")
+          new = base + "#" + urllib.parse.quote("CF-SG-" + stamp)
+          p.write_text(base64.b64encode(new.encode()).decode() + "\n")
+          print(new)
+          PY
+
+      - name: Commit refreshed subscription
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sub-bc453e962078fda1.txt
+          git commit -m "refresh subscription $(date -u +%FT%TZ)" || exit 0
+          git push
