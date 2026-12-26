@@ -1,0 +1,34 @@
+name: wake-node
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Codespace and node
+        env:
+          GH_TOKEN: ${{ secrets.CODESPACE_PAT }}
+          CS_NAME: cf-node-sg-qv9xg694gjq6f4jqw
+        run: |
+          set -euo pipefail
+          state=$(gh api "/user/codespaces/$CS_NAME" --jq .state)
+          echo "codespace state: $state"
+          if [ "$state" != "Available" ]; then
+            gh api -X POST "/user/codespaces/$CS_NAME/start" > /dev/null
+            for i in $(seq 1 30); do
+              sleep 10
+              state=$(gh api "/user/codespaces/$CS_NAME" --jq .state)
+              echo "state: $state"
+              if [ "$state" = "Available" ]; then break; fi
+            done
+          fi
+          if [ "$state" != "Available" ]; then
+            echo "codespace did not become available"
+            exit 1
+          fi
+          gh codespace ssh -c "$CS_NAME" -- 'if pgrep -x xray >/dev/null && pgrep -x cloudflared >/dev/null; then echo "node already running"; else cd /workspaces/cf-node-sg && bash .devcontainer/start.sh; fi'
