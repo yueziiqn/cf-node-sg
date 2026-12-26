@@ -1,0 +1,1 @@
+vless://00000000-0000-0000-0000-000000000000@placeholder.invalid:443?encryption=none&security=tls&sni=placeholder.invalid&type=ws&host=placeholder.invalid&path=%2F#CF-SG
