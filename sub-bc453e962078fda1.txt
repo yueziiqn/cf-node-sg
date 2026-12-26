@@ -1,1 +1,1 @@
-vless://00000000-0000-0000-0000-000000000000@placeholder.invalid:443?encryption=none&security=tls&sni=placeholder.invalid&type=ws&host=placeholder.invalid&path=%2F#CF-SG
+vless://297811cf-02bd-4eca-8746-348cbe70352d@showing-thickness-vacations-nine.trycloudflare.com:443?encryption=none&security=tls&sni=showing-thickness-vacations-nine.trycloudflare.com&type=ws&host=showing-thickness-vacations-nine.trycloudflare.com&path=%2Fe0766e8a44501d4f&fp=chrome#CF-SG
