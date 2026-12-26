@@ -18,8 +18,10 @@ def main() -> int:
         return 1
 
     state = pathlib.Path.home() / ".config" / "cf-node"
-    link = (state / "vless.txt").read_text().strip()
-    content = base64.b64encode(link.encode()).decode()
+    sub_content = (state / "sub.txt").read_text().strip()
+    # The GitHub Contents API expects the file body base64-encoded. Our file
+    # body is itself a base64 subscription, so encode it once more for the API.
+    content = base64.b64encode(sub_content.encode()).decode()
     api = f"https://api.github.com/repos/{repo}/contents/{path}"
     headers = {
         "Authorization": f"Bearer {token}",
